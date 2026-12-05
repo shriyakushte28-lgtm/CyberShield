@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from database.database import engine, Base
 from models.finding import Finding
 from routers.findings import router as findings_router
+from routers.network import router as network_router
 
 # Initialize database tables
 Base.metadata.create_all(bind=engine)
@@ -25,6 +26,7 @@ app.add_middleware(
 )
 
 app.include_router(findings_router)
+app.include_router(network_router)
 
 @app.get("/")
 def home():
