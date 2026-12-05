@@ -161,7 +161,8 @@ function NetworkSecurity() {
 
       {/* Scan Results */}
       {scanResults && (
-        <div className="mb-8 rounded-xl border border-[#D8A58E]/40 bg-[#FFF9F4] p-6 shadow-sm">
+        <>
+          <div className="mb-8 rounded-xl border border-[#D8A58E]/40 bg-[#FFF9F4] p-6 shadow-sm">
 
           <div className="mb-5 flex items-center gap-2">
             <ShieldCheck size={22} className="text-[#A94F38]" />
@@ -250,7 +251,127 @@ function NetworkSecurity() {
             </div>
           )}
         </div>
+
+            {/* Security Risk Analysis */}
+            <div className="mb-8 rounded-xl border border-[#D8A58E]/40 bg-[#FFF9F4] p-6 shadow-sm">
+
+            <div className="mb-5 flex items-center gap-2">
+              <ShieldCheck size={22} className="text-[#A94F38]" />
+              <h2 className="text-xl font-bold text-[#713724]">
+                Security Risk Analysis
+              </h2>
+            </div>
+
+            <p className="mb-5 text-sm text-[#8B6B5D]">
+              Risk observations generated from the actual Nmap scan results.
+              These observations do not confirm vulnerabilities.
+            </p>
+
+            {(() => {
+              const analysis = scanResults.analysis || [];
+
+              const high = analysis.filter(
+                (item) => item.risk === "High"
+              ).length;
+
+              const medium = analysis.filter(
+                (item) => item.risk === "Medium"
+              ).length;
+
+              const informational = analysis.filter(
+                (item) => item.risk === "Informational"
+              ).length;
+
+              return (
+                <>
+                  <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+                    <div className="rounded-lg bg-red-50 p-4">
+                      <p className="text-xs text-red-600">High Risk</p>
+                      <p className="mt-2 text-2xl font-bold text-red-700">
+                        {high}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-orange-50 p-4">
+                      <p className="text-xs text-orange-600">Medium Risk</p>
+                      <p className="mt-2 text-2xl font-bold text-orange-700">
+                        {medium}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-blue-50 p-4">
+                      <p className="text-xs text-blue-600">Informational</p>
+                      <p className="mt-2 text-2xl font-bold text-blue-700">
+                        {informational}
+                      </p>
+                    </div>
+
+                  </div>
+
+                  {analysis.length === 0 ? (
+                    <p className="py-5 text-center text-sm text-[#8B6B5D]">
+                      No security observations were generated.
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {analysis.map((item) => (
+                        <div
+                          key={`${item.port}-${item.protocol}`}
+                          className="rounded-lg border border-[#D8A58E]/40 p-5"
+                        >
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+
+                            <div>
+                              <h3 className="font-bold text-[#713724]">
+                                {item.title}
+                              </h3>
+
+                              <p className="mt-1 text-xs text-[#8B6B5D]">
+                                Port {item.port} / {item.protocol} / {item.service}
+                              </p>
+                            </div>
+
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-semibold ${getRiskStyle(item.risk)}`}
+                            >
+                              {item.risk}
+                            </span>
+
+                          </div>
+
+                          <div className="mb-3">
+                            <p className="mb-1 text-xs font-semibold uppercase text-[#8B6B5D]">
+                              Risk Explanation
+                            </p>
+
+                            <p className="text-sm text-[#292725]">
+                              {item.reason}
+                            </p>
+                          </div>
+
+                          <div className="rounded-lg bg-[#F8E8DC] p-4">
+                            <p className="mb-1 text-xs font-semibold uppercase text-[#713724]">
+                              Recommended Action
+                            </p>
+
+                            <p className="text-sm text-[#713724]">
+                              {item.recommendation}
+                            </p>
+                          </div>
+
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+
+          </div>
+        </>
       )}
+
 
       {/* Scan History */}
       <div className="rounded-xl border border-[#D8A58E]/40 bg-[#FFF9F4] p-6 shadow-sm">
@@ -324,5 +445,16 @@ function NetworkSecurity() {
     </div>
   );
 }
+
+const getRiskStyle = (risk) => {
+  const styles = {
+    High: "bg-red-100 text-red-700",
+    Medium: "bg-orange-100 text-orange-700",
+    Low: "bg-green-100 text-green-700",
+    Informational: "bg-blue-100 text-blue-700",
+  };
+
+  return styles[risk] || "bg-gray-100 text-gray-700";
+};
 
 export default NetworkSecurity;

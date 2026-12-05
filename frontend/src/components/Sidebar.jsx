@@ -17,7 +17,7 @@ const navigationItems = [
   { name: "Web Security", icon: ShieldCheck, enabled: false },
   { name: "SOC Monitoring", icon: Activity, enabled: false },
   { name: "Cloud Security", icon: Cloud, enabled: false },
-  { name: "Findings", icon: ClipboardList, enabled: false },
+  { name: "Findings", icon: ClipboardList, enabled: true },
   { name: "Reports", icon: FileBarChart, enabled: false },
 ];
 

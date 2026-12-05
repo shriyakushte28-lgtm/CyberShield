@@ -12,11 +12,12 @@ from schemas.network import (
 
 from services.network_scanner import run_network_scan
 from services.network_history import save_network_scan
+from services.network_analyzer import analyze_scan
+from services.network_finding_service import save_network_findings
 
 from sqlalchemy.orm import selectinload
 from models.network_scan import NetworkScan
 from schemas.network import NetworkScanHistoryResponse
-
 
 router = APIRouter(
     prefix="/network",
@@ -33,8 +34,17 @@ def scan_network(
         # Execute the actual Nmap scan
         result = run_network_scan(str(data.target))
 
-        # Save scan results in SQLite
+        # Analyse the detected ports
+        analysis = analyze_scan(result)
+
+        # Save original scan results in SQLite
         save_network_scan(db, result)
+
+        # Create persistent security findings
+        save_network_findings(db, result, analysis)
+
+        # Include security analysis in the API response
+        result["analysis"] = analysis
 
         return result
 

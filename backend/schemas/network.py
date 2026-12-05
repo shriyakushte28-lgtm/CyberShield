@@ -16,11 +16,22 @@ class ScannedPort(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class NetworkPortAnalysis(BaseModel):
+    port: int
+    protocol: str
+    service: str
+    risk: str
+    title: str
+    reason: str
+    recommendation: str
+
+
 class NetworkScanResponse(BaseModel):
     target: str
     host_status: str
     total_ports_checked: int
     ports: list[ScannedPort]
+    analysis: list[NetworkPortAnalysis]
 
 
 class NetworkScanHistoryResponse(BaseModel):
