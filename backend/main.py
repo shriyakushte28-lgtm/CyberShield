@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from database.database import engine, Base
 from models.finding import Finding
+from models.network_scan import NetworkScan, NetworkPort
+
 from routers.findings import router as findings_router
 from routers.network import router as network_router
 

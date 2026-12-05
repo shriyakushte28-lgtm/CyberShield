@@ -1,5 +1,6 @@
 
-from pydantic import BaseModel, Field, IPvAnyAddress
+from pydantic import BaseModel, IPvAnyAddress
+from datetime import datetime
 
 
 class NetworkScanRequest(BaseModel):
@@ -10,7 +11,9 @@ class ScannedPort(BaseModel):
     port: int
     protocol: str
     state: str
-    service: str
+    service: str | None = None
+
+    model_config = {"from_attributes": True}
 
 
 class NetworkScanResponse(BaseModel):
@@ -18,3 +21,14 @@ class NetworkScanResponse(BaseModel):
     host_status: str
     total_ports_checked: int
     ports: list[ScannedPort]
+
+
+class NetworkScanHistoryResponse(BaseModel):
+    id: int
+    target: str
+    host_status: str
+    total_ports_checked: int
+    created_at: datetime
+    ports: list[ScannedPort]
+
+    model_config = {"from_attributes": True}

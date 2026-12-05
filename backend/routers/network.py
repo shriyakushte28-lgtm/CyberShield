@@ -1,5 +1,9 @@
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
+
+from database.dependencies import get_db
 
 from schemas.network import (
     NetworkScanRequest,
@@ -7,6 +11,11 @@ from schemas.network import (
 )
 
 from services.network_scanner import run_network_scan
+from services.network_history import save_network_scan
+
+from sqlalchemy.orm import selectinload
+from models.network_scan import NetworkScan
+from schemas.network import NetworkScanHistoryResponse
 
 
 router = APIRouter(
@@ -16,10 +25,17 @@ router = APIRouter(
 
 
 @router.post("/scan", response_model=NetworkScanResponse)
-def scan_network(data: NetworkScanRequest):
-
+def scan_network(
+    data: NetworkScanRequest,
+    db: Session = Depends(get_db)
+):
     try:
+        # Execute the actual Nmap scan
         result = run_network_scan(str(data.target))
+
+        # Save scan results in SQLite
+        save_network_scan(db, result)
+
         return result
 
     except ValueError as error:
@@ -33,3 +49,28 @@ def scan_network(data: NetworkScanRequest):
             status_code=500,
             detail=str(error)
         )
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Database error while saving network scan"
+        )
+
+
+@router.get(
+    "/history",
+    response_model=list[NetworkScanHistoryResponse]
+)
+def get_network_scan_history(
+    db: Session = Depends(get_db)
+):
+    scans = (
+        db.query(NetworkScan)
+        .options(selectinload(NetworkScan.ports))
+        .order_by(NetworkScan.created_at.desc())
+        .all()
+    )
+
+    return scans
