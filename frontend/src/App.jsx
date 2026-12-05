@@ -1,26 +1,28 @@
 
+import { useState } from "react";
+
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import Dashboard from "./pages/Dashboard";
+import NetworkSecurity from "./pages/NetworkSecurity";
 
 function App() {
+  const [activePage, setActivePage] = useState("Dashboard");
+
   return (
     <div className="flex min-h-screen bg-[#F8E8DC]">
+      <Sidebar
+        activePage={activePage}
+        onNavigate={setActivePage}
+      />
 
-      {/* Left Sidebar */}
-      <Sidebar />
-
-      {/* Main Content */}
       <main className="min-w-0 flex-1">
-
-        {/* Top Header */}
         <Header />
 
-        {/* Dashboard Page */}
-        <Dashboard />
+        {activePage === "Dashboard" && <Dashboard />}
 
+        {activePage === "Network Security" && <NetworkSecurity />}
       </main>
-
     </div>
   );
 }
