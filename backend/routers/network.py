@@ -7,8 +7,10 @@ from database.dependencies import get_db
 
 from schemas.network import (
     NetworkScanRequest,
-    NetworkScanResponse
+    NetworkScanResponse,
+    NetworkScanComparisonResponse
 )
+from services.network_comparison import compare_network_scans
 
 from services.network_scanner import run_network_scan
 from services.network_history import save_network_scan
@@ -84,3 +86,51 @@ def get_network_scan_history(
     )
 
     return scans
+
+
+@router.get(
+    "/compare/{older_scan_id}/{newer_scan_id}",
+    response_model=NetworkScanComparisonResponse
+)
+def compare_scans(
+    older_scan_id: int,
+    newer_scan_id: int,
+    db: Session = Depends(get_db)
+):
+    if older_scan_id == newer_scan_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide two different scan IDs."
+        )
+
+    older_scan = (
+        db.query(NetworkScan)
+        .options(selectinload(NetworkScan.ports))
+        .filter(NetworkScan.id == older_scan_id)
+        .first()
+    )
+
+    newer_scan = (
+        db.query(NetworkScan)
+        .options(selectinload(NetworkScan.ports))
+        .filter(NetworkScan.id == newer_scan_id)
+        .first()
+    )
+
+    if older_scan is None or newer_scan is None:
+        raise HTTPException(
+            status_code=404,
+            detail="One or both scan records were not found."
+        )
+
+    try:
+        return compare_network_scans(
+            older_scan,
+            newer_scan
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )

@@ -45,3 +45,33 @@ class NetworkScanHistoryResponse(BaseModel):
     ports: list[ScannedPort]
 
     model_config = {"from_attributes": True}
+
+
+class NetworkPortChange(BaseModel):
+    port: int
+    protocol: str
+    service: str | None = None
+
+
+class NetworkServiceChange(BaseModel):
+    port: int
+    protocol: str
+    old_service: str
+    new_service: str
+
+
+class NetworkScanComparisonSummary(BaseModel):
+    newly_opened_count: int
+    closed_ports_count: int
+    service_changes_count: int
+    total_changes: int
+
+
+class NetworkScanComparisonResponse(BaseModel):
+    target: str
+    older_scan_id: int
+    newer_scan_id: int
+    newly_opened: list[NetworkPortChange]
+    closed_ports: list[NetworkPortChange]
+    service_changes: list[NetworkServiceChange]
+    summary: NetworkScanComparisonSummary

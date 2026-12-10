@@ -12,3 +12,13 @@ export const getNetworkScanHistory = async () => {
   const response = await api.get("/network/history");
   return response.data;
 };
+
+
+ // Compare two saved network scans
+export const compareNetworkScans = async (olderScanId, newerScanId) => {
+  const response = await api.get(
+    `/network/compare/${olderScanId}/${newerScanId}`
+  );
+
+  return response.data;
+};

@@ -5,6 +5,7 @@ import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import Dashboard from "./pages/Dashboard";
 import NetworkSecurity from "./pages/NetworkSecurity";
+import NetworkComparison from "./pages/NetworkComparison";
 import Findings from "./pages/Findings";
 
 function App() {
@@ -23,6 +24,8 @@ function App() {
         {activePage === "Dashboard" && <Dashboard />}
 
         {activePage === "Network Security" && <NetworkSecurity />}
+
+        {activePage === "Network Comparison" && <NetworkComparison />}
 
         {activePage === "Findings" && <Findings />}
       </main>

@@ -1,8 +1,8 @@
-
 import {
   Shield,
   LayoutDashboard,
   Network,
+  GitCompareArrows,
   ShieldCheck,
   Activity,
   Cloud,
@@ -14,6 +14,7 @@ import {
 const navigationItems = [
   { name: "Dashboard", icon: LayoutDashboard, enabled: true },
   { name: "Network Security", icon: Network, enabled: true },
+  { name: "Network Comparison", icon: GitCompareArrows, enabled: true },
   { name: "Web Security", icon: ShieldCheck, enabled: false },
   { name: "SOC Monitoring", icon: Activity, enabled: false },
   { name: "Cloud Security", icon: Cloud, enabled: false },
