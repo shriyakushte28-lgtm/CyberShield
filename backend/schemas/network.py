@@ -12,9 +12,11 @@ class ScannedPort(BaseModel):
     protocol: str
     state: str
     service: str | None = None
+    product: str | None = None
+    version: str | None = None
+    extra_info: str | None = None
 
     model_config = {"from_attributes": True}
-
 
 class NetworkPortAnalysis(BaseModel):
     port: int
@@ -23,8 +25,8 @@ class NetworkPortAnalysis(BaseModel):
     risk: str
     title: str
     reason: str
+    evidence: str
     recommendation: str
-
 
 class NetworkScanResponse(BaseModel):
     target: str

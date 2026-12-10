@@ -110,6 +110,7 @@ def run_network_scan(target: str) -> dict:
     command = [
         nmap_path,
         "-sT",
+        "-sV",
         "-Pn",
         "-n",
         "-p",
@@ -164,9 +165,24 @@ def run_network_scan(target: str) -> dict:
                     else "unknown"
                 ),
                 "service": (
-                    service_element.get("name")
+                    service_element.get("name", "unknown")
                     if service_element is not None
                     else "unknown"
+                ),
+                "product": (
+                    service_element.get("product")
+                    if service_element is not None
+                    else None
+                ),
+                "version": (
+                    service_element.get("version")
+                    if service_element is not None
+                    else None
+                ),
+                "extra_info": (
+                    service_element.get("extrainfo")
+                    if service_element is not None
+                    else None
                 )
             })
 

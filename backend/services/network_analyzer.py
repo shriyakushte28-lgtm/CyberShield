@@ -57,6 +57,30 @@ PORT_RISK_RULES = {
     },
 }
 
+def build_service_evidence(port_data: dict) -> str:
+    """
+    Build evidence using service details identified by Nmap.
+    """
+
+    details = []
+
+    if port_data.get("service"):
+        details.append(f"Service: {port_data['service']}")
+
+    if port_data.get("product"):
+        details.append(f"Product: {port_data['product']}")
+
+    if port_data.get("version"):
+        details.append(f"Version: {port_data['version']}")
+
+    if port_data.get("extra_info"):
+        details.append(f"Additional information: {port_data['extra_info']}")
+
+    return (
+        " | ".join(details)
+        if details
+        else "Nmap could not identify additional service details."
+    )
 
 def analyze_port(port_data: dict) -> dict | None:
     """
@@ -81,7 +105,8 @@ def analyze_port(port_data: dict) -> dict | None:
             "risk": "Informational",
             "title": f"Open port {port_number} detected",
             "reason": "An open port was detected. Its security impact requires further investigation.",
-            "recommendation": "Verify that this service is required and restrict access to trusted systems."
+            "recommendation": "Verify that this service is required and restrict access to trusted systems.",
+            "evidence": build_service_evidence(port_data),
         }
 
     return {
@@ -91,7 +116,8 @@ def analyze_port(port_data: dict) -> dict | None:
         "risk": rule["risk"],
         "title": f"{rule['service']} service detected on port {port_number}",
         "reason": rule["reason"],
-        "recommendation": rule["recommendation"]
+        "recommendation": rule["recommendation"],
+        "evidence": build_service_evidence(port_data),
     }
 
 

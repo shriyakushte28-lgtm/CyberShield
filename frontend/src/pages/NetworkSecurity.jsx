@@ -350,6 +350,16 @@ function NetworkSecurity() {
                             </p>
                           </div>
 
+                          <div className="mb-3">
+                            <p className="mb-1 text-xs font-semibold uppercase text-[#8B6B5D]">
+                              Detection Evidence
+                            </p>
+
+                            <p className="text-sm text-[#292725]">
+                              {item.evidence || "No additional service evidence available."}
+                            </p>
+                          </div>
+
                           <div className="rounded-lg bg-[#F8E8DC] p-4">
                             <p className="mb-1 text-xs font-semibold uppercase text-[#713724]">
                               Recommended Action
